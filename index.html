@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Where to Go — Travel Planner</title>
+  <meta name="description" content="Where to Go — Professional travel project: discover destinations, filter by mood, plan trips." />
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0f1724; /* deep navy */
+      --card:#0b1220;
+      --muted:#9aa4b2;
+      --accent:#06b6d4; /* teal */
+      --glass: rgba(255,255,255,0.04);
+      --max-width:1200px;
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      background: linear-gradient(180deg,var(--bg),#041022 140%);
+      color: #e6eef6;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+      padding:32px 20px;
+      display:flex;
+      justify-content:center;
+    }
+
+    .wrapper{width:100%;max-width:var(--max-width)}
+
+    header{
+      display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;
+    }
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{
+      width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:800;color:#031021;font-size:18px;box-shadow:0 6px 18px rgba(11,20,32,0.6);
+    }
+    .title{font-size:18px;font-weight:700}
+    .subtitle{font-size:13px;color:var(--muted);margin-top:2px}
+
+    nav{display:flex;gap:12px;align-items:center}
+    .btn{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:10px 14px;border-radius:10px;color:var(--muted);font-weight:600;cursor:pointer}
+    .btn.primary{background:linear-gradient(90deg,var(--accent),#8b5cf6);color:#021018;border:none}
+
+    .hero{
+      display:grid;grid-template-columns:1fr 420px;gap:28px;margin-bottom:28px;align-items:stretch
+    }
+    @media (max-width:900px){.hero{grid-template-columns:1fr;}}
+
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:var(--radius);padding:20px}
+
+    .search-panel{display:flex;flex-direction:column;gap:16px}
+    .search-row{display:flex;gap:12px}
+    .input{flex:1;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);background:var(--glass);color:inherit;font-weight:600}
+    .filters{display:flex;gap:8px;flex-wrap:wrap}
+    .chip{padding:8px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--muted);cursor:pointer;font-weight:600;font-size:13px}
+    .chip.active{background:rgba(6,182,212,0.12);border-color:rgba(6,182,212,0.22);color:var(--accent)}
+
+    .stats{display:flex;gap:12px;align-items:center}
+    .stat{background:rgba(255,255,255,0.02);padding:10px 12px;border-radius:10px;color:var(--muted);font-weight:700}
+
+    .map-card{height:100%;border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+    .map-placeholder{flex:1;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--muted);background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));}
+    .map-footer{padding:12px;border-top:1px solid rgba(255,255,255,0.02);display:flex;justify-content:space-between;align-items:center}
+
+    /* Destinations grid */
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}
+    @media (max-width:1100px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:640px){.grid{grid-template-columns:1fr}}
+
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-height:220px}
+    .thumb{height:140px;background-size:cover;background-position:center}
+    .card-body{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+    .card-title{font-weight:700}
+    .card-meta{display:flex;gap:10px;align-items:center;color:var(--muted);font-weight:600;font-size:13px}
+    .tags{display:flex;gap:8px;flex-wrap:wrap}
+    .tag{padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.02);font-size:12px;color:var(--muted)}
+
+    .actions{display:flex;gap:8px;margin-top:auto;align-items:center}
+    .fav{margin-left:auto;cursor:pointer;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+
+    footer{margin-top:28px;display:flex;align-items:center;justify-content:space-between;color:var(--muted)}
+
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:linear-gradient(180deg,rgba(2,6,23,0.7), rgba(2,6,23,0.85));display:none;align-items:center;justify-content:center;padding:18px}
+    .modal{background:linear-gradient(180deg,#031022, #041427);max-width:900px;width:100%;border-radius:12px;overflow:hidden}
+    .modal .content{display:grid;grid-template-columns:1fr 360px}
+    @media (max-width:900px){.modal .content{grid-template-columns:1fr}}
+    .modal .media{height:360px;background-size:cover;background-position:center}
+    .modal .info{padding:18px}
+    .close{position:absolute;right:18px;top:18px;background:rgba(255,255,255,0.03);border-radius:8px;padding:8px;cursor:pointer}
+
+    /* small helpers */
+    .muted{color:var(--muted)}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+    /* nice focus outlines */
+    button:focus, .chip:focus, .input:focus{outline:3px solid rgba(6,182,212,0.12);outline-offset:2px}
+
+    /* subtle animations */
+    .card, .panel{transition:transform .18s ease, box-shadow .18s ease}
+    .card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(2,6,23,0.6)}
+
+  </style>
+</head>
+<body>
+  <div class="wrapper" id="app">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden>W2G</div>
+        <div>
+          <div class="title">Where to Go</div>
+          <div class="subtitle">Find your next trip — curated & practical</div>
+        </div>
+      </div>
+
+      <nav>
+        <button class="btn" id="saved-btn">Saved <span id="saved-count" style="margin-left:8px;color:var(--accent)">0</span></button>
+        <button class="btn" id="about-btn">About</button>
+        <button class="btn primary" id="plan-btn">Plan a Trip</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="panel search-panel" aria-labelledby="search-heading">
+          <div>
+            <h2 id="search-heading" style="margin:0;font-size:20px">Discover places you'll love</h2>
+            <p class="muted" style="margin:6px 0 0">Search by name, vibe, budget or activities. Built for demo & project use.</p>
+          </div>
+
+          <div class="search-row">
+            <input class="input" id="q" placeholder="Search destinations — e.g. Bali, Kyoto, Swiss Alps" aria-label="Search destinations" />
+            <select class="input" id="sort" aria-label="Sort results" style="max-width:160px">
+              <option value="popular">Sort: Popular</option>
+              <option value="rating">Sort: Rating</option>
+              <option value="costLow">Sort: Price: Low → High</option>
+              <option value="costHigh">Sort: Price: High → Low</option>
+            </select>
+            <button class="btn primary" id="search-btn">Search</button>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div class="muted">Filters</div>
+              <div class="muted">Showing <strong id="count">0</strong> results</div>
+            </div>
+            <div class="filters" id="filters">
+              <!-- chips populated by JS -->
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="stats">
+              <div class="stat"><strong id="avg-rating">—</strong> ★</div>
+              <div class="stat"><strong id="min-cost">—</strong> INR/day</div>
+              <div class="stat"><strong id="countries">—</strong> countries</div>
+            </div>
+            <div style="font-size:13px;color:var(--muted)">Tip: click a card to see details</div>
+          </div>
+
+          <div class="grid" id="grid">
+            <!-- destination cards inserted here -->
+          </div>
+
+        </div>
+
+        <aside class="panel map-card" aria-label="Map &Highlights">
+          <div class="map-placeholder">
+            <div style="max-width:320px;text-align:center">
+              <h3 style="margin:0 0 8px">Map & Highlights</h3>
+              <p class="muted" style="margin:0">(Static demo map) Quick picks and featured destination for project presentation.</p>
+            </div>
+          </div>
+
+          <div class="map-footer">
+            <div class="muted">Featured: Kyoto, Japan</div>
+            <div>
+              <button class="btn" id="shuffle">Shuffle picks</button>
+              <button class="btn primary" id="explore-btn">Explore Now</button>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <footer>
+        <div class="muted">© <span id="year"></span> Where to Go — demo project. Data: sample dataset.</div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <a class="muted" href="#" id="github">View on GitHub</a>
+          <a class="muted" href="#" id="docs">Docs</a>
+        </div>
+      </footer>
+    </main>
+
+  </div>
+
+  <!-- Modal (destination detail) -->
+  <div class="modal-backdrop" id="backdrop" role="dialog" aria-modal="true">
+    <div class="modal" role="document" aria-label="Destination details">
+      <button class="close" id="close-modal" aria-label="Close">✕</button>
+      <div class="content">
+        <div class="media" id="modal-media"></div>
+        <div class="info">
+          <h2 id="modal-title">Title</h2>
+          <p class="muted" id="modal-sub"></p>
+          <div style="margin-top:10px" id="modal-desc"></div>
+
+          <div style="display:flex;gap:8px;margin-top:12px;align-items:center">
+            <div class="muted">Avg cost</div>
+            <div style="font-weight:800;margin-left:6px" id="modal-cost">—</div>
+            <div class="muted" style="margin-left:auto">Rating <strong id="modal-rating">—</strong>★</div>
+          </div>
+
+          <div style="margin-top:14px" id="modal-activities"></div>
+
+          <div style="display:flex;gap:8px;margin-top:18px">
+            <button class="btn primary" id="book-now">Plan trip</button>
+            <button class="btn" id="save-now">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+  // Sample data: small curated list — replace with API for production
+  const DESTINATIONS = [
+    {
+      id:1,name:'Kyoto, Japan',country:'Japan',rating:4.8,price:4200,activities:['culture','temples','food'],image:'https://images.unsplash.com/photo-1558980664-10da7b4aae4f?auto=format&fit=crop&w=1200&q=60',summary:'Ancient temples, serene gardens and renowned seasonal beauty. Ideal for culture seekers.'
+    },
+    {id:2,name:'Bali, Indonesia',country:'Indonesia',rating:4.7,price:3200,activities:['beach','relax','surf'],image:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=60',summary:'Tropical island with rice terraces, surf, and vibrant wellness scene.'},
+    {id:3,name:'Swiss Alps, Switzerland',country:'Switzerland',rating:4.9,price:9800,activities:['mountains','ski','hiking'],image:'https://images.unsplash.com/photo-1516912910308-4a0f5f9f1f77?auto=format&fit=crop&w=1200&q=60',summary:'Jaw-dropping alpine scenery for skiing, hiking and cozy mountain towns.'},
+    {id:4,name:'Lisbon, Portugal',country:'Portugal',rating:4.5,price:4500,activities:['city','food','history'],image:'https://images.unsplash.com/photo-1528909514045-2fa4ac7a08ba?auto=format&fit=crop&w=1200&q=60',summary:'Coastal European city with colorful tiles, historic trams and a buzzing food scene.'},
+    {id:5,name:'Mysore, India',country:'India',rating:4.2,price:1800,activities:['history','palaces','culture'],image:'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1200&q=60',summary:'Heritage palaces, markets, and accessible for budget travellers.'},
+    {id:6,name:'Reykjavík, Iceland',country:'Iceland',rating:4.6,price:7600,activities:['nature','northern lights','hot springs'],image:'https://images.unsplash.com/photo-1528909514045-2fa4ac7a08ba?auto=format&fit=crop&w=1200&q=60',summary:'Gateway to glaciers, hot springs and dramatic volcanic landscapes.'},
+    {id:7,name:'New York City, USA',country:'USA',rating:4.4,price:6500,activities:['city','art','food'],image:'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1200&q=60',summary:'Iconic skyline, museums and a 24/7 cultural scene.'},
+    {id:8,name:'Cape Town, South Africa',country:'South Africa',rating:4.5,price:4800,activities:['beach','nature','food'],image:'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=60',summary:'Coastal city with mountains, beaches and vibrant culinary culture.'}
+  ];
+
+  // State
+  let state = {
+    q:'',
+    filter:[],
+    sort:'popular',
+    data:DESTINATIONS.slice(),
+    saved: new Set(JSON.parse(localStorage.getItem('w2g_saved') || '[]'))
+  };
+
+  // DOM refs
+  const grid = document.getElementById('grid');
+  const qEl = document.getElementById('q');
+  const filtersEl = document.getElementById('filters');
+  const countEl = document.getElementById('count');
+  const avgRating = document.getElementById('avg-rating');
+  const minCost = document.getElementById('min-cost');
+  const countriesEl = document.getElementById('countries');
+  const savedCount = document.getElementById('saved-count');
+  const yearEl = document.getElementById('year');
+  const backdrop = document.getElementById('backdrop');
+  const modalMedia = document.getElementById('modal-media');
+  const modalTitle = document.getElementById('modal-title');
+  const modalSub = document.getElementById('modal-sub');
+  const modalDesc = document.getElementById('modal-desc');
+  const modalCost = document.getElementById('modal-cost');
+  const modalRating = document.getElementById('modal-rating');
+  const modalActivities = document.getElementById('modal-activities');
+  const savedBtn = document.getElementById('saved-btn');
+
+  // Initialize
+  function init(){
+    yearEl.textContent = new Date().getFullYear();
+    renderFilters();
+    renderGrid(state.data);
+    attachListeners();
+    updateStats();
+    updateSavedCount();
+  }
+
+  function uniqueActivities(){
+    const s = new Set();
+    DESTINATIONS.forEach(d=>d.activities.forEach(a=>s.add(a)));
+    return Array.from(s);
+  }
+
+  function renderFilters(){
+    const activities = uniqueActivities();
+    filtersEl.innerHTML = '';
+    activities.forEach(act=>{
+      const btn = document.createElement('button');
+      btn.className = 'chip';
+      btn.textContent = act;
+      btn.dataset.act = act;
+      btn.addEventListener('click',()=>{
+        toggleFilter(act);
+        btn.classList.toggle('active');
+        applyFilters();
+      });
+      filtersEl.appendChild(btn);
+    });
+  }
+
+  function toggleFilter(act){
+    if(state.filter.includes(act)) state.filter = state.filter.filter(a=>a!==act);
+    else state.filter.push(act);
+  }
+
+  function applyFilters(){
+    const q = state.q.trim().toLowerCase();
+    let results = DESTINATIONS.filter(d=>{
+      const matchesQ = q === '' || d.name.toLowerCase().includes(q) || d.country.toLowerCase().includes(q) || d.summary.toLowerCase().includes(q);
+      const matchesFilter = state.filter.length === 0 || state.filter.every(f=>d.activities.includes(f));
+      return matchesQ && matchesFilter;
+    });
+
+    // sorting
+    if(state.sort === 'rating') results.sort((a,b)=>b.rating-a.rating);
+    else if(state.sort === 'costLow') results.sort((a,b)=>a.price-b.price);
+    else if(state.sort === 'costHigh') results.sort((a,b)=>b.price-a.price);
+    else results.sort((a,b)=>b.rating - a.rating); // default popular ~ rating
+
+    state.data = results;
+    renderGrid(results);
+    updateStats();
+  }
+
+  function renderGrid(data){
+    grid.innerHTML = '';
+    countEl.textContent = data.length;
+    if(data.length===0){grid.innerHTML = '<div class="muted">No results. Try clearing filters or search terms.</div>';return}
+    data.forEach(d=>{
+      const el = document.createElement('article');
+      el.className = 'card';
+      el.innerHTML = `
+        <div class="thumb" style="background-image: url('${d.image}')" role="img" aria-label="Photo of ${d.name}"></div>
+        <div class="card-body">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div>
+              <div class="card-title">${d.name}</div>
+              <div class="card-meta"><span class="muted">${d.country}</span> · <strong>${d.rating}★</strong></div>
+            </div>
+          </div>
+          <div class="muted" style="font-size:13px">${d.summary}</div>
+          <div class="tags" style="margin-top:6px">${d.activities.map(a=>`<span class="tag">${a}</span>`).join('')}</div>
+          <div class="actions">
+            <div style="font-weight:800">₹ ${d.price.toLocaleString()}</div>
+            <button class="btn" style="margin-left:8px" data-id="${d.id}" aria-label="View details">View</button>
+            <button class="fav" aria-label="Save destination" data-id="${d.id}">${state.saved.has(d.id) ? '★' : '☆'}</button>
+          </div>
+        </div>
+      `;
+
+      // view & fav listeners
+      el.querySelector('[data-id]').addEventListener('click', (e)=>{
+        const id = Number(e.currentTarget.dataset.id);
+        openModal(id);
+      });
+      el.querySelector('.fav').addEventListener('click', (e)=>{
+        const id = Number(e.currentTarget.dataset.id);
+        toggleSave(id);
+        e.currentTarget.textContent = state.saved.has(id) ? '★' : '☆';
+      });
+
+      grid.appendChild(el);
+    });
+  }
+
+  function updateStats(){
+    const data = state.data;
+    const avg = data.reduce((s,d)=>s+d.rating,0)/Math.max(1,data.length);
+    avgRating.textContent = avg ? avg.toFixed(1) : '—';
+    const min = data.reduce((m,d)=>Math.min(m,d.price), Infinity);
+    minCost.textContent = isFinite(min) ? min.toLocaleString() : '—';
+    countriesEl.textContent = new Set(data.map(d=>d.country)).size;
+  }
+
+  function attachListeners(){
+    qEl.addEventListener('input', (e)=>{state.q = e.target.value});
+    document.getElementById('sort').addEventListener('change',(e)=>{state.sort=e.target.value;applyFilters()});
+    document.getElementById('search-btn').addEventListener('click', ()=>applyFilters());
+    document.getElementById('shuffle').addEventListener('click', shuffleFeatured);
+    document.getElementById('explore-btn').addEventListener('click', ()=>{qEl.value='';state.q='';state.filter=[];renderFilters();applyFilters();});
+    document.getElementById('plan-btn').addEventListener('click', ()=>alert('Plan trip — integrate your booking API here for production.'));
+    document.getElementById('about-btn').addEventListener('click', ()=>alert('Where to Go — demo travel project. Built as a single-file prototype.'));
+    document.getElementById('close-modal').addEventListener('click', closeModal);
+    backdrop.addEventListener('click', (e)=>{ if(e.target===backdrop) closeModal(); });
+    savedBtn.addEventListener('click', showSaved);
+  }
+
+  function shuffleFeatured(){
+    const pick = DESTINATIONS[Math.floor(Math.random()*DESTINATIONS.length)];
+    alert('Featured: ' + pick.name + ' — ' + pick.country + '\n' + pick.summary);
+  }
+
+  function openModal(id){
+    const d = DESTINATIONS.find(x=>x.id===id); if(!d) return;
+    modalMedia.style.backgroundImage = `url('${d.image}')`;
+    modalTitle.textContent = d.name;
+    modalSub.textContent = d.country + ' · ' + d.activities.join(', ');
+    modalDesc.textContent = d.summary;
+    modalCost.textContent = '₹ ' + d.price.toLocaleString();
+    modalRating.textContent = d.rating;
+    modalActivities.innerHTML = '<div class="muted">Recommended:</div><div style="display:flex;gap:8px;margin-top:8px">' + d.activities.map(a=>`<div class="tag">${a}</div>`).join('') + '</div>';
+    backdrop.style.display = 'flex';
+  }
+  function closeModal(){backdrop.style.display='none'}
+
+  function toggleSave(id){
+    if(state.saved.has(id)) state.saved.delete(id);
+    else state.saved.add(id);
+    persistSaved();
+    updateSavedCount();
+  }
+  function updateSavedCount(){
+    savedCount.textContent = state.saved.size;
+  }
+  function persistSaved(){
+    localStorage.setItem('w2g_saved', JSON.stringify(Array.from(state.saved)));
+  }
+
+  function showSaved(){
+    const savedArr = DESTINATIONS.filter(d=> state.saved.has(d.id));
+    if(savedArr.length===0) return alert('No saved destinations yet. Click the star on a card to save.');
+    renderGrid(savedArr);
+  }
+
+  // initial render
+  init();
+
+  // For keyboard accessibility: close modal with Esc
+  document.addEventListener('keydown', (e)=>{if(e.key==='Escape') closeModal()});
+
+  </script>
+</body>
+</html>
